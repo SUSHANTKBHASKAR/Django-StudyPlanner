@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}StudyAI - AI-Powered Student Study Planner{% endblock %}
+
+{% block content %}
+<div class="py-10">
+    <!-- Hero Section -->
+    <div class="text-center max-w-4xl mx-auto space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+            Academic Capstone System &bull; 8 Core Modules Architecture
+        </div>
+        
+        <h1 class="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+            Personalized Academic Planning & <br class="hidden sm:inline">
+            <span class="bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-500 bg-clip-text text-transparent">AI-Powered Progress Tracking</span>
+        </h1>
+
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Eliminate academic procrastination with automated timetable generation, dynamic cognitive load rebalancing, 
+            Eisenhower task prioritization, and spaced repetition revision.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+            <a href="{% url 'react_app' %}" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all flex items-center justify-center gap-2">
+                <i class="fa-brands fa-react text-cyan-300 text-lg"></i>Launch React 19 Frontend
+            </a>
+            <a href="{% url 'accounts:login' %}" class="w-full sm:w-auto px-8 py-3.5 bg-white border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold rounded-xl shadow-sm hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket"></i>Log In Demo Account
+            </a>
+            <a href="{% url 'accounts:register' %}" class="w-full sm:w-auto px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-graduation-cap"></i>Register Free
+            </a>
+        </div>
+
+        <div class="pt-2 text-xs text-slate-400 flex items-center justify-center gap-4">
+            <span><i class="fa-solid fa-check text-emerald-500 mr-1"></i>Pre-seeded test student: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-mono">student / password123</code></span>
+            <span><i class="fa-solid fa-check text-emerald-500 mr-1"></i>Admin: <code class="bg-slate-100 px-1 py-0.5 rounded text-slate-700 font-mono">admin / admin123</code></span>
+        </div>
+    </div>
+
+    <!-- 8 Core Architectural Modules Grid -->
+    <div class="mt-20">
+        <div class="text-center mb-12">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">System Architecture: 8 College-Level Modules</h2>
+            <p class="text-sm text-slate-500 mt-2">Engineered strictly around academic objectives, cognitive load theory, and behavioral self-regulation.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Module 1 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                </div>
+                <div class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">Module 1</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">User & Profile Management</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Custom student profiles modeling academic year, peak focus times, target GPA, learning styles (VARK), and procrastination tendency.
+                </p>
+            </div>
+
+            <!-- Module 2 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                </div>
+                <div class="text-xs font-bold text-sky-600 uppercase tracking-wider mb-1">Module 2</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Subject & Syllabus Management</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Hierarchical syllabus breakdown (Subject &rarr; Chapter &rarr; Topic), credit weights, difficulty ratings (1-5), and exam countdowns.
+                </p>
+            </div>
+
+            <!-- Module 3 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-violet-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div class="text-xs font-bold text-violet-600 uppercase tracking-wider mb-1">Module 3</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">AI-Based Schedule Generation</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Multi-factor priority formula scheduling hardest topics during peak productivity windows, with cognitive interleaving to prevent fatigue.
+                </p>
+            </div>
+
+            <!-- Module 4 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-table-columns"></i>
+                </div>
+                <div class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">Module 4</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Task & Assignment Hub</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Interactive Kanban boards paired with the 4-quadrant Eisenhower Matrix to separate urgent crises from high-yield long-term goals.
+                </p>
+            </div>
+
+            <!-- Module 5 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-rose-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-1">Module 5</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Adaptive Progress & Pomodoro</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Live focus Pomodoro room with Web-Audio alerts, distraction logging, daily study streaks, and automated backlog replanning.
+                </p>
+            </div>
+
+            <!-- Module 6 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-purple-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div class="text-xs font-bold text-purple-600 uppercase tracking-wider mb-1">Module 6</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">AI Advisor & Recommendations</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Personalized pedagogical advice (Feynman technique, dual coding, active recall), procrastination alerts, and live interactive AI chatbot.
+                </p>
+            </div>
+
+            <!-- Module 7 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-teal-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div class="text-xs font-bold text-teal-600 uppercase tracking-wider mb-1">Module 7</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Spaced Revision & Quizzes</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    SuperMemo SM-2 spaced repetition flashcards counteracting the Ebbinghaus forgetting curve, plus auto-graded practice quizzes.
+                </p>
+            </div>
+
+            <!-- Module 8 -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-200 transition-all group">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">Module 8</div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Analytics & Notifications</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Intelligent performance command center, planned vs actual study time charts, procrastination index, and deadline notifications.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+
+# Django
+db.sqlite3
+media/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# React
+frontend/node_modules/
+frontend/dist/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Python virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.log
+
+# Django database and uploaded files
+db.sqlite3
+media/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# React dependencies and build
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Django generated files
+staticfiles/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

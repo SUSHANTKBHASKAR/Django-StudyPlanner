@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Revision & Practice Quizzes - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold text-slate-900">Smart Revision & Quizzes</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-100 flex items-center gap-1">
+                    <i class="fa-solid fa-brain text-teal-500"></i>Spaced Repetition Active
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Defeat the Ebbinghaus forgetting curve through scheduled active recall and topic self-evaluations.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'quizzes:flashcard_manage' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs shadow-sm transition-all">
+                <i class="fa-solid fa-cards-blank"></i>Manage Cards
+            </a>
+            <a href="{% url 'quizzes:flashcard_study' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold rounded-xl text-xs shadow-sm shadow-teal-100 transition-all">
+                <i class="fa-solid fa-play"></i>Review Due Cards ({{ due_cards_count }})
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Cards Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Spaced Repetition Flashcard Banner -->
+        <div class="bg-gradient-to-br from-teal-700 to-emerald-800 text-white p-6 sm:p-8 rounded-3xl shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur">
+                    <i class="fa-solid fa-layer-group"></i>SuperMemo SM-2 Engine
+                </div>
+                <h2 class="text-2xl font-bold">Spaced Repetition Decks</h2>
+                <p class="text-xs text-teal-100 leading-relaxed max-w-sm">
+                    Flashcards dynamically adapt review dates based on your recall speed. Reviewing cards today prevents 80% of neural forgetting.
+                </p>
+                <div class="text-3xl font-black">{{ due_cards_count }} Cards Due Today</div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-teal-600/60 flex items-center justify-between">
+                <span class="text-xs text-teal-200">{{ total_cards }} Total Cards in Library</span>
+                <a href="{% url 'quizzes:flashcard_study' %}" class="px-4 py-2 bg-white text-teal-900 rounded-xl font-bold text-xs hover:bg-teal-50 transition-colors shadow-sm">
+                    Start Review Session &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Available Practice Quizzes -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col justify-between shadow-sm">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-indigo-600"></i>Self-Evaluation Quizzes
+                    </h2>
+                    <span class="text-xs text-slate-400 font-semibold">{{ quizzes.count }} Available</span>
+                </div>
+
+                <div class="space-y-3 mt-4">
+                    {% for quiz in quizzes %}
+                    <div class="p-3.5 bg-slate-50/80 rounded-xl border border-slate-100 flex items-center justify-between gap-3 hover:border-indigo-200 transition-colors">
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="font-mono font-bold px-1.5 py-0.5 rounded text-white text-[9px]" style="background-color: {{ quiz.subject.color }};">
+                                    {{ quiz.subject.code }}
+                                </span>
+                                <span class="text-xs font-bold text-slate-800">{{ quiz.title }}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400"><i class="fa-solid fa-list-check mr-1"></i>{{ quiz.question_count }} Questions &bull; {{ quiz.time_limit_minutes }} mins</span>
+                        </div>
+                        <a href="{% url 'quizzes:quiz_take' quiz.id %}" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold whitespace-nowrap shadow-sm">
+                            Take Quiz
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-xs text-slate-400 border border-dashed rounded-xl">
+                        No practice quizzes available yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quiz Attempts History -->
+            {% if attempts %}
+            <div class="mt-4 pt-3 border-t border-slate-100">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Recent Performance:</span>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    {% for att in attempts %}
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold
+                        {% if att.percentage >= 80 %}bg-emerald-50 text-emerald-700 border border-emerald-200
+                        {% elif att.percentage >= 50 %}bg-amber-50 text-amber-700 border border-amber-200
+                        {% else %}bg-rose-50 text-rose-700 border border-rose-200{% endif %}">
+                        {{ att.quiz.subject.code }}: {{ att.percentage }}%
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

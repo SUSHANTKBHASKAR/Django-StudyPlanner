@@ -1,0 +1,696 @@
+/* Modern Clean CSS Reset & Custom Theme */
+:root {
+  --font-sans: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html, body, button, input, optgroup, select, textarea {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: visible;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  background-color: #f8fafc;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  border: none !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom Sleek Scrollbars (Never show ugly 17px Windows scrollbars) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Utility to completely hide scrollbars while preserving scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Auth Card & Panel: Absolutely Zero Scrollbars */
+.auth-card,
+.auth-card * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.auth-card::-webkit-scrollbar,
+.auth-card *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ============================================================
+   Auth Pages Isolation: Always Crisp, Clean, Premium White Card
+   Completely immune to global dark mode overrides
+   ============================================================ */
+.auth-card,
+html.dark .auth-card,
+html.dark .auth-card .bg-white,
+html.dark [data-auth-page] .bg-white,
+html.dark [data-auth-page] .auth-card {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.auth-card input,
+html.dark .auth-card input,
+html.dark [data-auth-page] input {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  color-scheme: light !important;
+}
+
+/* Chrome/WebKit Autofill Override: Guarantee 100% Crisp Pure White Background */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active,
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover, 
+.auth-card input:-webkit-autofill:focus, 
+.auth-card input:-webkit-autofill:active,
+html.dark .auth-card input:-webkit-autofill,
+html.dark [data-auth-page] input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+  caret-color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  background-color: #ffffff !important;
+  transition: background-color 50000s ease-in-out 0s, color 50000s ease-in-out 0s;
+}
+
+.auth-card input:focus,
+html.dark .auth-card input:focus,
+html.dark [data-auth-page] input:focus {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #4f46e5 !important;
+}
+
+.auth-card input::placeholder,
+html.dark .auth-card input::placeholder,
+html.dark [data-auth-page] input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.auth-card .text-slate-900,
+.auth-card .text-slate-800,
+.auth-card .text-slate-700,
+html.dark .auth-card .text-slate-900,
+html.dark .auth-card .text-slate-800,
+html.dark .auth-card .text-slate-700,
+html.dark [data-auth-page] .text-slate-900,
+html.dark [data-auth-page] .text-slate-800,
+html.dark [data-auth-page] .text-slate-700 {
+  color: #0f172a !important;
+}
+
+.auth-card .text-slate-600,
+html.dark .auth-card .text-slate-600,
+html.dark [data-auth-page] .text-slate-600 {
+  color: #475569 !important;
+}
+
+.auth-card .text-slate-500,
+.auth-card .text-slate-400,
+html.dark .auth-card .text-slate-500,
+html.dark .auth-card .text-slate-400,
+html.dark [data-auth-page] .text-slate-500,
+html.dark [data-auth-page] .text-slate-400 {
+  color: #64748b !important;
+}
+
+.auth-card .bg-slate-50,
+html.dark .auth-card .bg-slate-50,
+html.dark [data-auth-page] .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+
+.auth-card .border-slate-200,
+.auth-card .border-slate-200\/90,
+.auth-card .border-slate-200\/80,
+html.dark .auth-card .border-slate-200,
+html.dark .auth-card .border-slate-200\/90,
+html.dark .auth-card .border-slate-200\/80,
+html.dark [data-auth-page] .border-slate-200 {
+  border-color: #e2e8f0 !important;
+}
+
+.auth-card button.bg-white,
+html.dark .auth-card button.bg-white,
+html.dark [data-auth-page] button.bg-white {
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+
+.auth-card button.bg-white:hover,
+html.dark .auth-card button.bg-white:hover,
+html.dark [data-auth-page] button.bg-white:hover {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Smooth Modal Entrance Animations */
+@keyframes modalBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalContentPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-backdrop {
+  animation: modalBackdropFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-pop {
+  animation: modalContentPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Ultra-sleek Modal Scrollbar */
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.modal-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+/* Custom Sleek Scrollbar for DateTime Picker Columns */
+.picker-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f8fafc;
+}
+.picker-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.picker-scrollbar::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 9999px;
+}
+.dark .picker-scrollbar {
+  scrollbar-color: #6366f1 #0f172a;
+}
+.dark .picker-scrollbar::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+.picker-scrollbar::-webkit-scrollbar-thumb {
+  background: #a5b4fc;
+  border-radius: 9999px;
+}
+.dark .picker-scrollbar::-webkit-scrollbar-thumb {
+  background: #6366f1;
+}
+.picker-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}
+.dark .picker-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #4f46e5;
+}
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark .modal-scrollbar {
+  scrollbar-color: #525252 transparent;
+}
+.dark .modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #525252;
+}
+.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #737373;
+}
+
+/* Sticky Navbar Persistence & Scroll Isolation */
+header.sticky {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* ============================================================
+   High-Visibility Dark Theme System
+   ============================================================ */
+html.dark {
+  color-scheme: dark;
+  background-color: #0b0f19;
+  color: #f1f5f9;
+}
+
+html.dark body {
+  background-color: #0b0f19;
+  color: #f1f5f9;
+}
+
+/* Card & Surface Elevation in Dark Mode */
+html.dark .bg-white {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #0b0f19 !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-slate-100\/90 {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+}
+
+html.dark .bg-slate-100\/80 {
+  background-color: rgba(30, 41, 59, 0.8) !important;
+}
+
+html.dark .bg-slate-50\/80 {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+}
+
+/* High Contrast Text Visibility */
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* Borders in Dark Mode */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-200\/60 {
+  border-color: #1e293b !important;
+}
+
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+/* Form Inputs, Selects & Textareas */
+html.dark input:not(.chat-input),
+html.dark select,
+html.dark textarea:not(.chat-input) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+/* Chat Input capsule reset - guarantees zero borders/outlines inside floating pills */
+.chat-input,
+input.chat-input,
+textarea.chat-input {
+  border: none !important;
+  border-width: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark select option {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+/* Dark Mode Scrollbars */
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+html.dark .modal-scrollbar {
+  scrollbar-color: #334155 transparent;
+}
+
+html.dark .modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Dark Mode Table Visibility */
+html.dark tr.hover\:bg-slate-50:hover,
+html.dark tr:hover {
+  background-color: rgba(30, 41, 59, 0.4) !important;
+}
+
+html.dark thead {
+  background-color: #0f172a !important;
+}
+
+/* ============================================================
+   Premium SaaS Authentication Animations & Effects
+   ============================================================ */
+@keyframes authPanelFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authSlideRight {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes authIllustrationFadeScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes authFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes authFloatDelayed {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+
+@keyframes authFloatSubtle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes authPulseGlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes authOrbDrift {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(14px, -14px);
+  }
+}
+
+.animate-auth-panel {
+  animation: authPanelFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-auth-slide-up {
+  animation: authSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-auth-slide-right {
+  animation: authSlideRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-auth-illustration {
+  animation: authIllustrationFadeScale 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-slow {
+  animation: authFloatSlow 4s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: authFloatDelayed 4.8s ease-in-out infinite 0.8s;
+}
+
+.animate-float-subtle {
+  animation: authFloatSubtle 3.5s ease-in-out infinite 1.2s;
+}
+
+.animate-pulse-glow {
+  animation: authPulseGlow 5s ease-in-out infinite;
+}
+
+.animate-orb-drift {
+  animation: authOrbDrift 9s ease-in-out infinite alternate;
+}
+
+/* ============================================================
+   Background Floating Bubbles & Study Element Animations
+   ============================================================ */
+@keyframes bubbleBob1 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(10px, -22px) scale(1.05);
+  }
+  66% {
+    transform: translate(-8px, -36px) scale(0.97);
+  }
+}
+
+@keyframes bubbleBob2 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(-14px, -26px) scale(1.07);
+  }
+  66% {
+    transform: translate(12px, -18px) scale(0.95);
+  }
+}
+
+@keyframes bubbleBob3 {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(16px, -32px) scale(1.06);
+  }
+}
+
+@keyframes studyDrift {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) rotate(6deg);
+  }
+}
+
+@keyframes studyDriftReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(-7deg);
+  }
+}
+
+.animate-bubble-1 {
+  animation: bubbleBob1 8s ease-in-out infinite;
+}
+
+.animate-bubble-2 {
+  animation: bubbleBob2 10s ease-in-out infinite 1.5s;
+}
+
+.animate-bubble-3 {
+  animation: bubbleBob3 9s ease-in-out infinite 0.7s;
+}
+
+.animate-study-drift {
+  animation: studyDrift 6.5s ease-in-out infinite;
+}
+
+.animate-study-drift-rev {
+  animation: studyDriftReverse 7.5s ease-in-out infinite 1.2s;
+}
+
+/* ============================================================
+   Ultra-Smooth Cross-Fade Transition (Zero Jitter, Pure Luxury)
+   ============================================================ */
+@keyframes smoothFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-smooth-fade {
+  animation: smoothFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Success Celebration Pulse */
+@keyframes authSuccessPulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+    box-shadow: 0 25px 65px -10px rgba(79, 70, 229, 0.28), 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-auth-success {
+  animation: authSuccessPulse 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-auth-panel,
+  .animate-auth-slide-up,
+  .animate-auth-slide-right,
+  .animate-auth-illustration,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-float-subtle,
+  .animate-pulse-glow,
+  .animate-orb-drift,
+  .animate-bubble-1,
+  .animate-bubble-2,
+  .animate-bubble-3,
+  .animate-study-drift,
+  .animate-study-drift-rev,
+  .animate-turn-around,
+  .animate-turn-around-rev {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

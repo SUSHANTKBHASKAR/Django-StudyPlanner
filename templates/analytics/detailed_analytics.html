@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Detailed Academic Analytics & Performance Tracking - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold text-slate-900">Academic Analytics & Performance</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    Behavioral & Output Tracking
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Multi-dimensional analysis of study consistency, planned vs. actual hours, and syllabus mastery.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <div class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-sm">
+                <i class="fa-solid fa-calendar-check text-indigo-600 mr-1.5"></i>Past 30 Days: <span class="text-indigo-600">{{ monthly_total_hours }} hrs</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1: Planned vs Actual Daily Output & Subject Distribution -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Planned vs Actual Bar Chart (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">7-Day Study Output: Planned vs. Actual</h2>
+                        <span class="text-[11px] text-slate-400">Comparing goal target hours with completed study logs</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-64 sm:h-72">
+                <canvas id="dailyHoursChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Subject Time Allocation Doughnut Chart (1 Col) -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Subject Distribution</h2>
+                        <span class="text-[11px] text-slate-400">Hours spent per course</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-64 flex items-center justify-center">
+                <canvas id="subjectDoughnutChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts Row 2: Distraction Patterns & Syllabus Master Progress -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Distraction Categories Breakdown -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Distraction Triggers</h2>
+                        <span class="text-[11px] text-slate-400">Interruption sources recorded</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="h-60 flex items-center justify-center">
+                <canvas id="distractionPieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Syllabus Completion Breakdown Across Courses (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Curriculum Syllabus Mastery Progress</h2>
+                        <span class="text-[11px] text-slate-400">Completion % mapped against exam urgency</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                {% for item in syllabus_data %}
+                <div class="p-3.5 bg-slate-50/70 rounded-xl border border-slate-100 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-bold text-slate-800">{{ item.code }}</span>
+                            <span class="font-semibold text-slate-700 truncate max-w-xs">{{ item.name }}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            {% if item.exam_days is not None %}
+                                <span class="font-bold text-[11px] {% if item.exam_days <= 7 %}text-rose-600 animate-pulse{% else %}text-amber-600{% endif %}">
+                                    Exam in {{ item.exam_days }}d
+                                </span>
+                            {% endif %}
+                            <span class="font-bold text-slate-900">{{ item.progress }}%</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: {{ item.progress }}%; background-color: {{ item.color }};"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-8 text-xs text-slate-400">
+                    No registered courses.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// 1. Daily Hours Chart (Planned vs Actual)
+const dailyCtx = document.getElementById('dailyHoursChart').getContext('2d');
+new Chart(dailyCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ day_labels_json|safe }},
+        datasets: [
+            {
+                label: 'Actual Studied (Hrs)',
+                data: {{ actual_hours_json|safe }},
+                backgroundColor: '#4f46e5',
+                borderRadius: 8,
+            },
+            {
+                label: 'Planned Target (Hrs)',
+                data: {{ planned_hours_json|safe }},
+                backgroundColor: '#e0e7ff',
+                borderRadius: 8,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: { display: true, text: 'Hours' }
+            }
+        }
+    }
+});
+
+// 2. Subject Distribution Doughnut
+const subjectCtx = document.getElementById('subjectDoughnutChart').getContext('2d');
+new Chart(subjectCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ subject_labels_json|safe }},
+        datasets: [{
+            data: {{ subject_minutes_json|safe }},
+            backgroundColor: {{ subject_colors_json|safe }}
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+
+// 3. Distractions Pie Chart
+const distCtx = document.getElementById('distractionPieChart').getContext('2d');
+const distLabels = {{ distraction_labels_json|safe }};
+const distData = {{ distraction_data_json|safe }};
+
+new Chart(distCtx, {
+    type: 'pie',
+    data: {
+        labels: distLabels.length > 0 ? distLabels : ['No Distractions Logged'],
+        datasets: [{
+            data: distData.length > 0 ? distData : [1],
+            backgroundColor: ['#ef4444', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+});
+</script>
+{% endblock %}

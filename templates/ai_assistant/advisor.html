@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Academic Advisor & Strategy Engine - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold text-slate-900">AI Academic Advisor & Strategy Engine</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-100 flex items-center gap-1">
+                    <i class="fa-solid fa-sparkles text-violet-500"></i>Active Pedagogical Synthesis
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Personalized study heuristics calibrated against your learning style, deadlines, and distraction logs.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'ai_assistant:chat' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs shadow-md shadow-indigo-100 transition-all">
+                <i class="fa-solid fa-comments"></i>Chat with AI Advisor
+            </a>
+        </div>
+    </div>
+
+    <!-- Learning Style & Profile Summary Card -->
+    <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white p-6 sm:p-8 rounded-3xl shadow-lg relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white text-xs font-semibold backdrop-blur">
+                <i class="fa-solid fa-brain text-indigo-300"></i>Student Cognitive Profile
+            </div>
+            <h2 class="text-2xl font-black">Calibrated for {{ user.profile.get_learning_style_display }}</h2>
+            <p class="text-xs text-indigo-200 leading-relaxed">
+                Your profile indicates peak alertness during <span class="text-white font-bold">{{ user.profile.get_peak_productivity_time_display }}</span> with a <span class="text-white font-bold">{{ user.profile.get_procrastination_tendency_display }}</span> procrastination index. 
+                The AI system recommends interleaving 50-minute analytical blocks with high-retrieval flashcard sessions.
+            </p>
+        </div>
+        <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-white/5 rounded-full blur-2xl"></div>
+    </div>
+
+    <!-- Recommendations Grid -->
+    <div>
+        <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-lightbulb text-amber-500"></i>Active AI Recommendations & Interventions
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for rec in recommendations %}
+            <div class="bg-white rounded-2xl border p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-all
+                {% if rec.category == 'procrastination_alert' %}border-rose-200 bg-rose-50/20
+                {% elif rec.category == 'exam_countdown' %}border-amber-200 bg-amber-50/20
+                {% else %}border-slate-200{% endif %}">
+                
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider
+                            {% if rec.category == 'procrastination_alert' %}bg-rose-100 text-rose-800
+                            {% elif rec.category == 'exam_countdown' %}bg-amber-100 text-amber-800
+                            {% else %}bg-indigo-100 text-indigo-800{% endif %}">
+                            {{ rec.get_category_display }}
+                        </span>
+
+                        <span class="text-[10px] font-semibold text-slate-400">
+                            {{ rec.created_at|date:"M d" }}
+                        </span>
+                    </div>
+
+                    <h3 class="text-sm font-bold text-slate-900 mb-2">{{ rec.title }}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">{{ rec.content }}</p>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                    {% if rec.action_url %}
+                    <a href="{{ rec.action_url }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                        <span>{{ rec.action_label|default:"Take Action" }}</span>
+                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </a>
+                    {% else %}
+                    <span></span>
+                    {% endif %}
+
+                    <a href="{% url 'ai_assistant:dismiss_recommendation' rec.id %}" class="text-[11px] text-slate-400 hover:text-slate-600" title="Dismiss">
+                        Dismiss
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">
+                No active interventions. Your study schedule is currently optimized!
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Weekly Study Windows - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <a href="{% url 'planner:timetable' %}" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+        </a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-900">Weekly Study Windows & Availability</h1>
+            <p class="text-xs text-slate-500">Configure your available recurring study hours. The AI planner populates timetable blocks inside these active windows.</p>
+        </div>
+    </div>
+
+    <!-- Add Availability Window -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-plus text-indigo-600"></i>Add Study Availability Window
+        </h2>
+        <form method="POST" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Day of Week</label>
+                {{ form.day_of_week }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Start Time</label>
+                {{ form.start_time }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">End Time</label>
+                {{ form.end_time }}
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Label</label>
+                {{ form.label }}
+            </div>
+            <div>
+                <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs shadow-sm">
+                    Add Window
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Windows List -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Configured Recurring Windows</h3>
+            <span class="text-xs text-slate-400">{{ availabilities.count }} Active Slots</span>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            {% for avail in availabilities %}
+            <div class="px-6 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="w-24 text-xs font-bold text-indigo-600 uppercase">{{ avail.get_day_of_week_display }}</span>
+                    <span class="text-sm font-mono text-slate-800 font-semibold">{{ avail.start_time|time:"H:i" }} &ndash; {{ avail.end_time|time:"H:i" }}</span>
+                    <span class="text-xs text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">{{ avail.label }}</span>
+                </div>
+
+                <div class="flex items-center gap-4 text-xs">
+                    <span class="text-slate-400 font-medium">{{ avail.duration_minutes }} minutes</span>
+                    <form action="{% url 'planner:availability_delete' avail.id %}" method="POST" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="text-slate-400 hover:text-rose-600 p-1" title="Delete Window">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-xs text-slate-400">
+                No custom availability slots found. The AI system will use default college windows.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

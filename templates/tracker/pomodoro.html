@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %}Pomodoro Focus Room & Anti-Procrastination Tracker - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="text-center space-y-2">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold">
+            <i class="fa-solid fa-fire text-amber-500 animate-pulse"></i>
+            <span>Current Streak: {{ streak.current_streak }} Days</span>
+        </div>
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Active Pomodoro Focus Room</h1>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">
+            Eliminate cognitive friction. Study in deliberate intervals and log distractions to build sustained metacognitive discipline.
+        </p>
+    </div>
+
+    <!-- Focus Room Widget -->
+    <div id="pomodoroCard" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-10 text-center relative overflow-hidden transition-all">
+        
+        <!-- Mode Pills -->
+        <div class="flex items-center justify-center gap-2 mb-6">
+            <button onclick="setTimerMode('pomodoro', 25)" id="btnModePomo" class="px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all">
+                Pomodoro (25m)
+            </button>
+            <button onclick="setTimerMode('deep_work', 50)" id="btnModeDeep" class="px-4 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+                Deep Work (50m)
+            </button>
+            <button onclick="setTimerMode('short_break', 5)" id="btnModeShort" class="px-4 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+                Short Break (5m)
+            </button>
+            <button onclick="setTimerMode('long_break', 15)" id="btnModeLong" class="px-4 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+                Long Break (15m)
+            </button>
+        </div>
+
+        <!-- Subject & Topic Selector for Session -->
+        <div class="max-w-md mx-auto mb-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Subject</label>
+                <select id="sessionSubject" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    {% for subj in subjects %}
+                        <option value="{{ subj.id }}" {% if selected_slot and selected_slot.subject.id == subj.id %}selected{% endif %}>
+                            {{ subj.code }} - {{ subj.name|truncatechars:20 }}
+                        </option>
+                    {% empty %}
+                        <option value="">No subjects created</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Session Mode</label>
+                <div id="activeModeLabel" class="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-semibold truncate">
+                    Focused Study Block
+                </div>
+            </div>
+        </div>
+
+        <!-- Big Countdown Clock -->
+        <div class="relative inline-flex items-center justify-center my-4">
+            <div id="timerDisplay" class="text-6xl sm:text-8xl font-black font-mono tracking-tight text-slate-900 select-none">
+                25:00
+            </div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="flex items-center justify-center gap-4 mt-6">
+            <button id="btnStartPause" onclick="toggleTimer()" class="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-100 hover:shadow-indigo-200 transition-all text-sm flex items-center gap-2">
+                <i id="btnIcon" class="fa-solid fa-play"></i>
+                <span id="btnLabel">Start Focus</span>
+            </button>
+            <button onclick="resetTimer()" class="px-4 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl transition-all text-sm" title="Reset Timer">
+                <i class="fa-solid fa-arrow-rotate-left"></i>
+            </button>
+            <button onclick="openFinishModal()" class="px-4 py-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold rounded-2xl transition-all text-sm flex items-center gap-1.5" title="Finish and log session">
+                <i class="fa-solid fa-check"></i>
+                <span>Log Session</span>
+            </button>
+        </div>
+
+        <!-- Distraction Counter Section (Anti-Procrastination Metacognition) -->
+        <div class="mt-10 pt-6 border-t border-slate-100 max-w-md mx-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-left">
+                    <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-rose-500"></i>Anti-Procrastination Logger
+                    </div>
+                    <div class="text-[10px] text-slate-400">Record when you feel impulse to break focus.</div>
+                </div>
+                <span id="distractionBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    0 Distractions
+                </span>
+            </div>
+
+            <button onclick="recordDistractionPrompt()" class="w-full py-2 px-3 border border-dashed border-rose-300 hover:bg-rose-50/60 rounded-xl text-rose-700 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-plus-circle"></i>I Got Distracted (+1 Counter)
+            </button>
+        </div>
+    </div>
+
+    <!-- History Shortcut -->
+    <div class="text-center">
+        <a href="{% url 'tracker:session_list' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+            <i class="fa-solid fa-clock-rotate-left mr-1"></i>View Complete Past Session History & Analytics
+        </a>
+    </div>
+</div>
+
+<!-- Modal: Finish & Log Session -->
+<div id="finishModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-trophy text-amber-500"></i>Log Completed Study Session
+            </h3>
+            <button onclick="closeFinishModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Focus & Productivity Rating (1-5)</label>
+            <select id="modalRating" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg">
+                <option value="5">⭐⭐⭐⭐⭐ 5 - Deep Work / Peak Flow</option>
+                <option value="4" selected>⭐⭐⭐⭐ 4 - High Focus & Output</option>
+                <option value="3">⭐⭐⭐ 3 - Moderate Focus</option>
+                <option value="2">⭐⭐ 2 - Frequently Distracted</option>
+                <option value="1">⭐ 1 - Heavy Interruption</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Minutes Studied</label>
+            <input type="number" id="modalDuration" value="25" min="1" class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg">
+        </div>
+
+        <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Session Takeaways / Notes</label>
+            <textarea id="modalNotes" rows="2" placeholder="Formulas derived, bugs solved, pages read..." class="w-full text-xs px-3 py-2 border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="closeFinishModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700">Cancel</button>
+            <button onclick="submitStudySession()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm">
+                Save & Update Streak
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let totalSeconds = 25 * 60;
+let initialMinutes = 25;
+let timerRunning = false;
+let timerInterval = null;
+let currentMode = 'pomodoro';
+let recordedDistractions = [];
+
+function setTimerMode(mode, minutes) {
+    if (timerRunning) toggleTimer();
+    currentMode = mode;
+    initialMinutes = minutes;
+    totalSeconds = minutes * 60;
+    updateDisplay();
+
+    // Button states
+    ['btnModePomo', 'btnModeDeep', 'btnModeShort', 'btnModeLong'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all";
+    });
+
+    if(mode === 'pomodoro') document.getElementById('btnModePomo').className = "px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all";
+    if(mode === 'deep_work') document.getElementById('btnModeDeep').className = "px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all";
+    if(mode === 'short_break') document.getElementById('btnModeShort').className = "px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
+    if(mode === 'long_break') document.getElementById('btnModeLong').className = "px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
+
+    document.getElementById('activeModeLabel').innerText = (mode.includes('break')) ? 'Break Recovery Period' : 'Focused Study Block';
+}
+
+function updateDisplay() {
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    const str = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    document.getElementById('timerDisplay').innerText = str;
+    document.title = `${str} - StudyAI Focus`;
+}
+
+function toggleTimer() {
+    if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('btnLabel').innerText = 'Resume Focus';
+        document.getElementById('btnIcon').className = 'fa-solid fa-play';
+        document.getElementById('btnStartPause').className = 'px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-100 transition-all text-sm flex items-center gap-2';
+    } else {
+        timerRunning = true;
+        document.getElementById('btnLabel').innerText = 'Pause';
+        document.getElementById('btnIcon').className = 'fa-solid fa-pause';
+        document.getElementById('btnStartPause').className = 'px-8 py-3.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-2xl shadow-lg shadow-amber-100 transition-all text-sm flex items-center gap-2';
+
+        timerInterval = setInterval(() => {
+            if (totalSeconds > 0) {
+                totalSeconds--;
+                updateDisplay();
+            } else {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                playWebAudioChime();
+                if(window.confetti) confetti();
+                openFinishModal();
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    if (timerRunning) toggleTimer();
+    totalSeconds = initialMinutes * 60;
+    updateDisplay();
+    document.getElementById('btnLabel').innerText = 'Start Focus';
+    document.getElementById('btnIcon').className = 'fa-solid fa-play';
+}
+
+function playWebAudioChime() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.5); // A5
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.2);
+    } catch(e) {
+        console.log("Audio not allowed yet by user interaction");
+    }
+}
+
+function recordDistractionPrompt() {
+    const reasons = [
+        'Social Media / Notifications',
+        'Phone Call / Message',
+        'Mental Fatigue / Brain Fog',
+        'Hunger / Thirst / Snack',
+        'Background Noise / Roommates',
+        'Daydreaming / Mind Wandering'
+    ];
+    const categoryKeys = ['social_media', 'phone_call', 'fatigue', 'hunger', 'noise', 'daydreaming'];
+    
+    const choice = prompt("What triggered your distraction?\n1: Social Media\n2: Phone Call/Text\n3: Mental Fatigue\n4: Hunger/Snack\n5: Noise\n6: Mind Wandering\n(Enter 1-6):", "1");
+    if (choice) {
+        const idx = Math.max(0, Math.min(5, parseInt(choice) - 1 || 0));
+        recordedDistractions.push({
+            category: categoryKeys[idx],
+            note: reasons[idx]
+        });
+        document.getElementById('distractionBadge').innerText = `${recordedDistractions.length} Distractions`;
+    }
+}
+
+function openFinishModal() {
+    const elapsedMinutes = Math.max(1, Math.round((initialMinutes * 60 - totalSeconds) / 60)) || initialMinutes;
+    document.getElementById('modalDuration').value = elapsedMinutes;
+    document.getElementById('finishModal').classList.remove('hidden');
+}
+
+function closeFinishModal() {
+    document.getElementById('finishModal').classList.add('hidden');
+}
+
+function submitStudySession() {
+    const subjectId = document.getElementById('sessionSubject').value;
+    if(!subjectId) {
+        alert("Please register or select a subject first.");
+        return;
+    }
+
+    const duration = document.getElementById('modalDuration').value;
+    const rating = document.getElementById('modalRating').value;
+    const notes = document.getElementById('modalNotes').value;
+
+    fetch('/tracker/log-ajax/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            subject_id: subjectId,
+            duration_minutes: duration,
+            planned_minutes: initialMinutes,
+            productivity_rating: rating,
+            distractions: recordedDistractions,
+            session_mode: currentMode,
+            notes: notes
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.success) {
+            alert(data.message);
+            window.location.href = "{% url 'tracker:session_list' %}";
+        } else {
+            alert(data.error || "Error saving session.");
+        }
+    });
+}
+</script>
+{% endblock %}

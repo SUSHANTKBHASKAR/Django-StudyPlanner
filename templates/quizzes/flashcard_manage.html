@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Flashcards - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+        <a href="{% url 'quizzes:dashboard' %}" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+        </a>
+        <div>
+            <h1 class="text-xl font-bold text-slate-900">Manage Spaced Repetition Flashcards</h1>
+            <p class="text-xs text-slate-500">Create question and answer pairs for continuous active recall.</p>
+        </div>
+    </div>
+
+    <!-- Create Card Form -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-plus text-indigo-600"></i>Create New Flashcard
+        </h2>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Subject</label>
+                    {{ form.subject }}
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Topic (Optional)</label>
+                    {{ form.topic }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Front Prompt (Question / Concept)</label>
+                {{ form.front_prompt }}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Back Answer (Explanation / Proof / Solution)</label>
+                {{ form.back_answer }}
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm">
+                    Save to Deck
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Flashcards Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Flashcard Library</h3>
+            <span class="text-xs text-slate-400">{{ cards.count }} Total Cards</span>
+        </div>
+
+        <div class="divide-y divide-slate-100">
+            {% for card in cards %}
+            <div class="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-1.5 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono font-bold px-2 py-0.5 rounded text-white text-[10px]" style="background-color: {{ card.subject.color }};">
+                            {{ card.subject.code }}
+                        </span>
+                        <span class="text-[11px] text-slate-400">
+                            Repetitions: {{ card.repetitions }} &bull; Next Review: {{ card.next_review_date|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    <h4 class="text-sm font-bold text-slate-900">{{ card.front_prompt }}</h4>
+                    <p class="text-xs text-slate-600 line-clamp-2">{{ card.back_answer }}</p>
+                </div>
+
+                <form action="{% url 'quizzes:flashcard_delete' card.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg text-xs" title="Delete Flashcard">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% empty %}
+            <div class="p-8 text-center text-xs text-slate-400">
+                No flashcards in your deck yet.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

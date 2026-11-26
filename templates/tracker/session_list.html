@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Session History - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Study Session History & Logs</h1>
+            <p class="text-xs text-slate-500 mt-1">Audit trail of completed Pomodoro intervals, focus ratings, and distraction triggers.</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'tracker:manual_log' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs shadow-sm transition-all">
+                <i class="fa-solid fa-pen-to-square"></i>Manual Log
+            </a>
+            <a href="{% url 'tracker:pomodoro' %}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs shadow-sm shadow-indigo-100 transition-all">
+                <i class="fa-solid fa-play"></i>Launch Pomodoro
+            </a>
+        </div>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Dedicated Hours</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">{{ total_hours }} hrs</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Day Streak</div>
+            <div class="text-2xl font-black text-amber-600 mt-1">{{ streak.current_streak }} Days</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg. Focus Rating</div>
+            <div class="text-2xl font-black text-indigo-600 mt-1">{{ avg_rating }} / 5.0</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Recorded Distractions</div>
+            <div class="text-2xl font-black text-rose-600 mt-1">{{ total_distractions }}</div>
+        </div>
+    </div>
+
+    <!-- Session Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">Recorded Study Sessions</h2>
+            <span class="text-xs text-slate-400">{{ sessions.count }} Total Sessions</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                        <th class="py-3 px-6 font-semibold">Date & Time</th>
+                        <th class="py-3 px-6 font-semibold">Course</th>
+                        <th class="py-3 px-6 font-semibold">Duration</th>
+                        <th class="py-3 px-6 font-semibold">Focus Rating</th>
+                        <th class="py-3 px-6 font-semibold">Distractions</th>
+                        <th class="py-3 px-6 font-semibold">Session Notes</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for session in sessions %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-3.5 px-6 font-mono text-slate-600 whitespace-nowrap">
+                            {{ session.start_time|date:"M d, Y &bull; H:i" }}
+                        </td>
+                        <td class="py-3.5 px-6 whitespace-nowrap">
+                            <span class="font-mono font-bold px-2 py-0.5 rounded text-white text-[10px]" style="background-color: {{ session.subject.color }};">
+                                {{ session.subject.code }}
+                            </span>
+                            <span class="ml-1.5 font-semibold text-slate-800">{{ session.subject.name }}</span>
+                        </td>
+                        <td class="py-3.5 px-6 font-bold text-slate-700 whitespace-nowrap">
+                            {{ session.duration_minutes }} mins
+                        </td>
+                        <td class="py-3.5 px-6 whitespace-nowrap">
+                            <span class="font-bold text-amber-500">
+                                {% if session.productivity_rating == 5 %}⭐⭐⭐⭐⭐
+                                {% elif session.productivity_rating == 4 %}⭐⭐⭐⭐
+                                {% elif session.productivity_rating == 3 %}⭐⭐⭐
+                                {% elif session.productivity_rating == 2 %}⭐⭐
+                                {% else %}⭐{% endif %}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-6 whitespace-nowrap">
+                            {% if session.distraction_count > 0 %}
+                                <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold border border-rose-100">
+                                    {{ session.distraction_count }} Interruption{{ session.distraction_count|pluralize }}
+                                </span>
+                            {% else %}
+                                <span class="text-emerald-600 font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check text-[10px]"></i>Zero Interruption
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-6 text-slate-600 max-w-xs truncate">
+                            {{ session.notes|default:"-" }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400">
+                            No study sessions logged yet. Launch a Pomodoro focus room to log your first session!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

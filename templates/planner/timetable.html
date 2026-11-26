@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Study Timetable & Weekly Planner - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header with Action Buttons -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <h1 class="text-2xl font-bold text-slate-900">AI-Generated Study Timetable</h1>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 flex items-center gap-1">
+                    <i class="fa-solid fa-sparkles text-indigo-500"></i>Cognitive Balancing Active
+                </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Multi-factor algorithmic scheduling matching peak focus windows, difficulty, and exam deadlines.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <!-- Adaptive Rebalance Action -->
+            <form action="{% url 'planner:adaptive_replan' %}" method="POST" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-xs shadow-sm transition-all" title="Detects missed sessions and automatically re-allocates topics into buffer slots">
+                    <i class="fa-solid fa-arrows-rotate"></i>Adaptive Rebalance
+                </button>
+            </form>
+
+            <!-- Generate AI Schedule Action -->
+            <form action="{% url 'planner:generate' %}" method="POST" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs shadow-sm shadow-indigo-100 transition-all">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>Generate AI Timetable
+                </button>
+            </form>
+
+            <!-- Manage Availability Slots -->
+            <a href="{% url 'planner:availability_list' %}" class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs shadow-sm transition-all">
+                <i class="fa-solid fa-sliders"></i>Study Windows
+            </a>
+        </div>
+    </div>
+
+    <!-- Completion Banner -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div>
+                <div class="text-xs font-semibold text-slate-500">Weekly Target Fulfillment</div>
+                <div class="text-sm font-bold text-slate-800">{{ completed_slots }} of {{ total_slots }} Scheduled Sessions Completed ({{ completion_rate }}%)</div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Completed</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Scheduled</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Rescheduled</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Missed</span>
+        </div>
+    </div>
+
+    <!-- 7-Day Weekly Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-4">
+        {% for day in days_data %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+            <!-- Day Column Header -->
+            <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 text-center">
+                <div class="text-xs font-bold text-slate-700 uppercase tracking-wider">{{ day.day_name }}</div>
+                <div class="text-[10px] text-slate-400 font-semibold mt-0.5">{{ day.slots|length }} Sessions</div>
+            </div>
+
+            <!-- Slots List -->
+            <div class="p-3 flex-1 flex flex-col gap-3 min-h-[300px]">
+                {% for slot in day.slots %}
+                <div class="p-3 rounded-xl border transition-all relative group flex flex-col justify-between
+                    {% if slot.status == 'completed' %}bg-emerald-50/40 border-emerald-200
+                    {% elif slot.status == 'missed' %}bg-rose-50/50 border-rose-200
+                    {% elif slot.status == 'rescheduled' %}bg-amber-50/50 border-amber-200
+                    {% else %}bg-slate-50/60 border-slate-200 hover:border-indigo-300{% endif %}">
+                    
+                    <!-- Top Bar: Subject & Time -->
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                            <span class="font-mono font-bold px-1.5 py-0.5 rounded text-white text-[10px]" style="background-color: {{ slot.subject.color }};">
+                                {{ slot.subject.code }}
+                            </span>
+                            <span class="text-slate-500 font-mono font-semibold">{{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}</span>
+                        </div>
+
+                        <!-- Topic Title -->
+                        <div class="text-xs font-bold text-slate-800 line-clamp-2 mt-1">
+                            {% if slot.topic %}
+                                {{ slot.topic.title }}
+                            {% else %}
+                                {{ slot.subject.name }} Review
+                            {% endif %}
+                        </div>
+
+                        <!-- Session Type Tag -->
+                        <div class="mt-2 flex items-center justify-between text-[10px]">
+                            <span class="px-1.5 py-0.5 rounded font-semibold 
+                                {% if slot.session_type == 'deep_work' %}bg-indigo-100 text-indigo-800
+                                {% elif slot.session_type == 'revision' %}bg-violet-100 text-violet-800
+                                {% elif slot.session_type == 'practice' %}bg-sky-100 text-sky-800
+                                {% else %}bg-amber-100 text-amber-800{% endif %}">
+                                {{ slot.get_session_type_display }}
+                            </span>
+                        </div>
+
+                        <!-- AI Rationale Snippet -->
+                        {% if slot.ai_rationale %}
+                        <div class="mt-2 text-[10px] text-slate-500 bg-white/80 p-1.5 rounded border border-slate-100 leading-tight">
+                            <i class="fa-solid fa-brain text-indigo-500 mr-0.5"></i>{{ slot.ai_rationale }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Bottom Actions -->
+                    <div class="mt-3 pt-2 border-t border-slate-200/50 flex items-center justify-between">
+                        <!-- Toggle Status -->
+                        <a href="{% url 'planner:slot_toggle' slot.id %}" class="text-[11px] font-semibold flex items-center gap-1
+                            {% if slot.status == 'completed' %}text-emerald-700
+                            {% elif slot.status == 'missed' %}text-rose-700
+                            {% else %}text-slate-600 hover:text-indigo-600{% endif %}">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>{{ slot.get_status_display }}</span>
+                        </a>
+
+                        <!-- Direct Pomodoro Launch -->
+                        <a href="{% url 'tracker:pomodoro' %}?slot_id={{ slot.id }}" class="w-6 h-6 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center text-[10px] shadow-sm" title="Launch Pomodoro Focus Room for this session">
+                            <i class="fa-solid fa-play"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="h-full flex items-center justify-center p-4 text-center">
+                    <span class="text-[11px] text-slate-300 italic">No slots scheduled</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Adaptive Rescheduling Logs Audit -->
+    {% if adaptive_logs %}
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-amber-500"></i>Adaptive Replanning Audit Trail
+        </h3>
+        <div class="space-y-2">
+            {% for log in adaptive_logs %}
+            <div class="p-3 bg-amber-50/50 rounded-xl border border-amber-100 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <span class="font-bold text-amber-900">{{ log.reason }}</span>: {{ log.summary }}
+                </div>
+                <div class="text-[10px] text-slate-400 whitespace-nowrap">{{ log.created_at|date:"M d, H:i" }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

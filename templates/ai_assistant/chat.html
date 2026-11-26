@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Study Assistant Chat - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-4">
+    <!-- Header -->
+    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'ai_assistant:advisor' %}" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+            </a>
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm shadow-sm">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-slate-900 leading-tight">AI Academic Advisor Chat</h1>
+                    <span class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>Online & Context-Aware
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <span class="text-xs text-slate-400 font-mono hidden sm:inline">Offline Heuristic / Gemini Hybrid</span>
+    </div>
+
+    <!-- Suggested Quick Prompts -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+        <button onclick="sendQuickPrompt('How do I beat procrastination on difficult coding assignments?')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 whitespace-nowrap shadow-sm">
+            💡 Beat Procrastination
+        </button>
+        <button onclick="sendQuickPrompt('Give me a high-yield exam preparation strategy for this week.')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 whitespace-nowrap shadow-sm">
+            🎯 Exam Prep Strategy
+        </button>
+        <button onclick="sendQuickPrompt('Explain how to use the Feynman Technique to study complex algorithms.')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 whitespace-nowrap shadow-sm">
+            🧠 Feynman Technique
+        </button>
+        <button onclick="sendQuickPrompt('How should I structure my daily study schedule around my peak focus hours?')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600 whitespace-nowrap shadow-sm">
+            📅 Peak Hour Scheduling
+        </button>
+    </div>
+
+    <!-- Chat Box -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col h-[520px]">
+        <!-- Messages Area -->
+        <div id="chatMessages" class="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
+            {% for msg in chat_history %}
+                {% if msg.sender == 'user' %}
+                    <div class="flex justify-end">
+                        <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] text-xs shadow-sm">
+                            <p class="whitespace-pre-line">{{ msg.message }}</p>
+                            <span class="block text-[10px] text-indigo-200 text-right mt-1">{{ msg.created_at|date:"H:i" }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="flex justify-start items-start gap-3">
+                        <div class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-xs shadow-sm">
+                            <div class="whitespace-pre-line leading-relaxed">{{ msg.message }}</div>
+                            <span class="block text-[10px] text-slate-400 mt-1.5">{{ msg.created_at|date:"H:i" }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
+                    <i class="fa-solid fa-wand-magic-sparkles text-3xl text-indigo-400 mb-2"></i>
+                    <p class="text-xs font-semibold text-slate-600">Your AI Study Assistant is ready.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Ask questions about study strategies, course difficulty, or how to optimize your weekly schedule.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Input Area -->
+        <div class="p-3 sm:p-4 border-t border-slate-100 bg-slate-50/50">
+            <form id="chatForm" onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+                <input type="text" id="chatInput" placeholder="Ask about study techniques, anti-procrastination, or exam prep..." required class="flex-1 text-xs px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                <button type="submit" id="btnSend" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                    <span>Send</span>
+                    <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const chatBox = document.getElementById('chatMessages');
+chatBox.scrollTop = chatBox.scrollHeight;
+
+function sendQuickPrompt(promptText) {
+    document.getElementById('chatInput').value = promptText;
+    document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+}
+
+function handleChatSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if(!msg) return;
+
+    input.value = '';
+
+    // Append user bubble immediately
+    const userHtml = `
+        <div class="flex justify-end">
+            <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-[80%] text-xs shadow-sm">
+                <p class="whitespace-pre-line">${escapeHtml(msg)}</p>
+                <span class="block text-[10px] text-indigo-200 text-right mt-1">Just now</span>
+            </div>
+        </div>
+    `;
+    chatBox.insertAdjacentHTML('beforeend', userHtml);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Loading indicator bubble
+    const loadingId = 'loading-' + Date.now();
+    const loadingHtml = `
+        <div id="${loadingId}" class="flex justify-start items-start gap-3">
+            <div class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                <i class="fa-solid fa-brain animate-spin"></i>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 text-slate-500 rounded-2xl rounded-tl-sm px-4 py-3 text-xs italic">
+                Analyzing academic schedule and formulating pedagogical advice...
+            </div>
+        </div>
+    `;
+    chatBox.insertAdjacentHTML('beforeend', loadingHtml);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    fetch('/ai/chat/send-ajax/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ message: msg })
+    })
+    .then(r => r.json())
+    .then(data => {
+        document.getElementById(loadingId).remove();
+        if(data.success) {
+            const aiHtml = `
+                <div class="flex justify-start items-start gap-3">
+                    <div class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[85%] text-xs shadow-sm">
+                        <div class="whitespace-pre-line leading-relaxed">${escapeHtml(data.ai_reply)}</div>
+                        <span class="block text-[10px] text-slate-400 mt-1.5">${data.timestamp}</span>
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', aiHtml);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } else {
+            alert(data.error || "Error receiving response");
+        }
+    })
+    .catch(() => {
+        document.getElementById(loadingId).remove();
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.innerText = text;
+    return div.innerHTML;
+}
+</script>
+{% endblock %}

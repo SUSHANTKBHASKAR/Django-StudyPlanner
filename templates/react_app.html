@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}StudyAI - React 19 Frontend App{% endblock %}
+
+{% block content %}
+<div class="py-16 text-center max-w-xl mx-auto space-y-6">
+    <div class="w-20 h-20 rounded-3xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+        <i class="fa-brands fa-react text-sky-500 animate-spin" style="animation-duration: 8s;"></i>
+    </div>
+    
+    <h1 class="text-3xl font-extrabold text-slate-900">React Frontend Application</h1>
+    <p class="text-sm text-slate-600 leading-relaxed">
+        The React 19 frontend is configured to build directly to <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono">static/react/</code> 
+        or run live with hot reloading on port 5173.
+    </p>
+
+    <div class="p-6 bg-white rounded-2xl border border-slate-200 text-left shadow-sm space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">To start Vite development server:</div>
+        <pre class="bg-slate-900 text-emerald-400 p-3 rounded-xl text-xs font-mono overflow-x-auto"><code>cd frontend
+npm run dev</code></pre>
+        <div class="text-xs text-slate-500">Vite dev server runs at <a href="http://localhost:5173" target="_blank" class="text-indigo-600 underline font-bold">http://localhost:5173</a> with an active API proxy to Django backend.</div>
+    </div>
+
+    <div class="pt-4 flex items-center justify-center gap-4">
+        <a href="http://localhost:5173" target="_blank" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm shadow-md transition-all">
+            Open http://localhost:5173
+        </a>
+        <a href="{% url 'analytics:dashboard' %}" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-all">
+            Return to Django Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

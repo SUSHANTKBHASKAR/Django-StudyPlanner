@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Taking Quiz: {{ quiz.title }} - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Quiz Header -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="font-mono font-bold px-2 py-0.5 rounded text-white text-[10px]" style="background-color: {{ quiz.subject.color }};">
+                    {{ quiz.subject.code }}
+                </span>
+                <span class="text-xs text-slate-500 font-semibold">{{ questions.count }} Questions</span>
+            </div>
+            <h1 class="text-xl font-bold text-slate-900">{{ quiz.title }}</h1>
+            <p class="text-xs text-slate-500 mt-1">{{ quiz.description }}</p>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-100 px-4 py-2 rounded-xl text-center">
+            <span class="text-[10px] uppercase font-bold text-indigo-700 tracking-wider block">Time Limit</span>
+            <span class="text-lg font-black font-mono text-indigo-900">{{ quiz.time_limit_minutes }}:00</span>
+        </div>
+    </div>
+
+    <!-- Quiz Question Form -->
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        {% for q in questions %}
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">
+                    {{ forloop.counter }}
+                </span>
+                <h3 class="text-sm font-bold text-slate-900 leading-relaxed">{{ q.prompt }}</h3>
+            </div>
+
+            <!-- Options -->
+            <div class="space-y-2.5 pl-9">
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors text-xs font-medium text-slate-800">
+                    <input type="radio" name="question_{{ q.id }}" value="A" required class="text-indigo-600 focus:ring-indigo-500">
+                    <span><strong class="font-mono text-slate-500 mr-1.5">A.</strong> {{ q.option_a }}</span>
+                </label>
+
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors text-xs font-medium text-slate-800">
+                    <input type="radio" name="question_{{ q.id }}" value="B" class="text-indigo-600 focus:ring-indigo-500">
+                    <span><strong class="font-mono text-slate-500 mr-1.5">B.</strong> {{ q.option_b }}</span>
+                </label>
+
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors text-xs font-medium text-slate-800">
+                    <input type="radio" name="question_{{ q.id }}" value="C" class="text-indigo-600 focus:ring-indigo-500">
+                    <span><strong class="font-mono text-slate-500 mr-1.5">C.</strong> {{ q.option_c }}</span>
+                </label>
+
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors text-xs font-medium text-slate-800">
+                    <input type="radio" name="question_{{ q.id }}" value="D" class="text-indigo-600 focus:ring-indigo-500">
+                    <span><strong class="font-mono text-slate-500 mr-1.5">D.</strong> {{ q.option_d }}</span>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="flex justify-end gap-3 pt-2">
+            <a href="{% url 'quizzes:dashboard' %}" class="px-5 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold">Exit Quiz</a>
+            <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-100">
+                Submit Practice Quiz
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

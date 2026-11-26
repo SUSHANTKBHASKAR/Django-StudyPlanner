@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Task - StudyAI{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto my-12 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm text-center">
+    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
+        <i class="fa-solid fa-trash"></i>
+    </div>
+    <h2 class="text-xl font-bold text-slate-900">Delete Task?</h2>
+    <p class="text-xs text-slate-500 mt-2">
+        Are you sure you want to remove <span class="font-bold text-slate-800">"{{ task.title }}"</span> from your academic backlog?
+    </p>
+
+    <form method="POST" class="mt-6 flex justify-center gap-3">
+        {% csrf_token %}
+        <a href="{% url 'tasks:task_list' %}" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+        <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-sm">Confirm Delete</button>
+    </form>
+</div>
+{% endblock %}

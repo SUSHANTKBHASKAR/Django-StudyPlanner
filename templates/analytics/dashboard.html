@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard & Academic Command Center - StudyAI{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Top Welcome Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl font-bold shadow-md shadow-indigo-100">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-900">
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                </h1>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    {{ user.profile.course_name }} &bull; Target GPA: <span class="font-bold text-slate-700">{{ user.profile.target_gpa }}</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'tracker:pomodoro' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md shadow-indigo-100 transition-all">
+                <i class="fa-solid fa-play"></i>Quick Focus
+            </a>
+            <a href="{% url 'planner:generate' %}" onclick="document.getElementById('quickGenForm').submit(); return false;" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold rounded-xl text-xs shadow-sm transition-all">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>AI Optimize
+            </a>
+            <form id="quickGenForm" action="{% url 'planner:generate' %}" method="POST" class="hidden">{% csrf_token %}</form>
+        </div>
+    </div>
+
+    <!-- Active AI Recommendation Banner (Module 6) -->
+    {% if top_recommendation %}
+    <div class="p-4 sm:p-5 rounded-2xl border 
+        {% if top_recommendation.category == 'procrastination_alert' %}bg-rose-50/70 border-rose-200 text-rose-900
+        {% elif top_recommendation.category == 'exam_countdown' %}bg-amber-50/70 border-amber-200 text-amber-900
+        {% else %}bg-indigo-50/70 border-indigo-200 text-indigo-900{% endif %} flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        
+        <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 
+                {% if top_recommendation.category == 'procrastination_alert' %}bg-rose-100 text-rose-600
+                {% elif top_recommendation.category == 'exam_countdown' %}bg-amber-100 text-amber-600
+                {% else %}bg-indigo-100 text-indigo-600{% endif %}">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+            </div>
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider opacity-80 flex items-center gap-1">
+                    AI Pedagogical Recommendation of the Day
+                </div>
+                <h2 class="text-sm font-bold text-slate-900 mt-0.5">{{ top_recommendation.title }}</h2>
+                <p class="text-xs text-slate-700 mt-1 max-w-3xl leading-relaxed">{{ top_recommendation.content }}</p>
+            </div>
+        </div>
+
+        {% if top_recommendation.action_url %}
+        <a href="{{ top_recommendation.action_url }}" class="inline-flex items-center gap-1 px-4 py-2 bg-white rounded-xl text-xs font-bold text-slate-800 shadow-sm hover:bg-slate-50 transition-all whitespace-nowrap shrink-0">
+            {{ top_recommendation.action_label|default:"Apply Strategy" }} <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- 4 High-Impact KPI Metrics -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Streak -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Consistency Streak</span>
+                <div class="text-2xl font-black text-slate-900 mt-1 flex items-center gap-1.5">
+                    <span>{{ streak.current_streak }}</span>
+                    <span class="text-xs font-semibold text-slate-500">Days</span>
+                </div>
+                <span class="text-[10px] text-amber-600 font-semibold"><i class="fa-solid fa-fire mr-1"></i>Longest: {{ streak.longest_streak }}d</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-fire"></i>
+            </div>
+        </div>
+
+        <!-- Weekly Hours -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">7-Day Study Output</span>
+                <div class="text-2xl font-black text-slate-900 mt-1 flex items-center gap-1.5">
+                    <span>{{ weekly_hours }}</span>
+                    <span class="text-xs font-semibold text-slate-500">Hours</span>
+                </div>
+                <span class="text-[10px] text-indigo-600 font-semibold">Goal: {{ user.profile.daily_study_goal_hours }}h/day</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+        </div>
+
+        <!-- Syllabus Progress -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Syllabus Mastered</span>
+                <div class="text-2xl font-black text-slate-900 mt-1">
+                    {{ overall_progress }}%
+                </div>
+                <div class="w-24 bg-slate-100 h-1.5 rounded-full overflow-hidden mt-2">
+                    <div class="bg-emerald-500 h-full rounded-full" style="width: {{ overall_progress }}%;"></div>
+                </div>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+        </div>
+
+        <!-- Procrastination & Backlog Risk -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Procrastination Index</span>
+                <div class="text-2xl font-black {% if procrastination_score >= 50 %}text-rose-600{% elif procrastination_score >= 25 %}text-amber-600{% else %}text-emerald-600{% endif %} mt-1">
+                    {{ procrastination_score }}<span class="text-xs font-semibold text-slate-400">/100</span>
+                </div>
+                <span class="text-[10px] font-semibold {% if overdue_tasks_count > 0 %}text-rose-500{% else %}text-emerald-600{% endif %}">
+                    {% if overdue_tasks_count > 0 %}{{ overdue_tasks_count }} overdue item{{ overdue_tasks_count|pluralize }}{% else %}Zero overdue backlog{% endif %}
+                </span>
+            </div>
+            <div class="w-12 h-12 rounded-xl {% if procrastination_score >= 50 %}bg-rose-50 text-rose-600{% else %}bg-indigo-50 text-indigo-600{% endif %} flex items-center justify-center text-xl">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Split: Today's Schedule & AI Priority Subjects -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Today's Scheduled Focus Sessions (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Today's Academic Agenda</h2>
+                        <span class="text-[11px] text-slate-400">{{ today_date|date:"l, F d, Y" }}</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'planner:timetable' %}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                    Full Weekly Timetable &rarr;
+                </a>
+            </div>
+
+            <!-- Slots for today -->
+            <div class="space-y-3">
+                {% for slot in today_slots %}
+                <div class="p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all
+                    {% if slot.status == 'completed' %}bg-emerald-50/40 border-emerald-200
+                    {% elif slot.status == 'missed' %}bg-rose-50/50 border-rose-200
+                    {% else %}bg-slate-50/80 border-slate-200 hover:border-indigo-300{% endif %}">
+                    
+                    <div class="flex items-start gap-3">
+                        <span class="w-2.5 h-10 rounded-full mt-0.5 shrink-0" style="background-color: {{ slot.subject.color }};"></span>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-bold text-xs text-slate-800">{{ slot.subject.code }}</span>
+                                <span class="text-slate-300">&bull;</span>
+                                <span class="text-xs font-bold text-slate-600 font-mono">{{ slot.start_time|time:"H:i" }} &ndash; {{ slot.end_time|time:"H:i" }}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded font-semibold 
+                                    {% if slot.session_type == 'deep_work' %}bg-indigo-100 text-indigo-800
+                                    {% elif slot.session_type == 'revision' %}bg-violet-100 text-violet-800
+                                    {% else %}bg-amber-100 text-amber-800{% endif %}">
+                                    {{ slot.get_session_type_display }}
+                                </span>
+                            </div>
+                            <h3 class="text-sm font-bold text-slate-900 mt-1">
+                                {% if slot.topic %}{{ slot.topic.title }}{% else %}{{ slot.subject.name }}{% endif %}
+                            </h3>
+                            {% if slot.ai_rationale %}
+                                <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-brain text-indigo-500 mr-1"></i>{{ slot.ai_rationale }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <a href="{% url 'planner:slot_toggle' slot.id %}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold 
+                            {% if slot.status == 'completed' %}bg-emerald-100 text-emerald-800
+                            {% elif slot.status == 'missed' %}bg-rose-100 text-rose-800
+                            {% else %}bg-slate-200 text-slate-700 hover:bg-slate-300{% endif %}">
+                            {{ slot.get_status_display }}
+                        </a>
+                        <a href="{% url 'tracker:pomodoro' %}?slot_id={{ slot.id }}" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm flex items-center gap-1">
+                            <i class="fa-solid fa-play text-[10px]"></i>Launch
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-8 text-center text-xs text-slate-400 border border-dashed rounded-2xl">
+                    <i class="fa-regular fa-calendar-check text-2xl text-slate-300 mb-2"></i>
+                    <p class="font-semibold">No study sessions scheduled for today!</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Click "AI Optimize" above or add availability windows in the Planner.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Urgent Focus & AI Priority Subjects (1 Col) -->
+        <div class="space-y-6">
+            
+            <!-- High Priority Subject Cards -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-fire text-rose-500"></i>AI High-Priority Courses
+                    </h2>
+                    <span class="text-[11px] text-slate-400">Algorithmic Rank</span>
+                </div>
+
+                <div class="space-y-3">
+                    {% for subj in top_priority_subjects %}
+                    <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/60 hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-mono font-bold text-xs text-slate-800">{{ subj.code }}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                Priority {{ subj.ai_priority_score }}/5.0
+                            </span>
+                        </div>
+                        <div class="text-xs font-bold text-slate-900 truncate">{{ subj.name }}</div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2">
+                            <span>Syllabus: {{ subj.progress_percentage }}%</span>
+                            {% if subj.days_until_exam is not None %}
+                                <span class="font-bold {% if subj.days_until_exam <= 7 %}text-rose-600{% else %}text-amber-600{% endif %}">
+                                    Exam in {{ subj.days_until_exam }}d
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Urgent Tasks & Deadlines -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation text-amber-500"></i>Upcoming Deadlines
+                    </h2>
+                    <a href="{% url 'tasks:task_list' %}" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">
+                        View All
+                    </a>
+                </div>
+
+                <div class="space-y-2.5">
+                    {% for task in urgent_tasks %}
+                    <div class="p-2.5 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                            <span class="font-mono font-bold text-slate-700">{{ task.subject.code|default:"General" }}</span>
+                            <span class="{% if task.is_overdue %}text-rose-600 font-bold{% else %}text-slate-500{% endif %}">
+                                Due {{ task.due_date|date:"M d" }}
+                            </span>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-800 truncate">{{ task.title }}</h4>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4 text-xs text-slate-400">
+                        No urgent deadlines in queue!
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

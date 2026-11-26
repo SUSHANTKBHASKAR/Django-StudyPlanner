@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ subject.code }}: {{ subject.name }} - Syllabus Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Breadcrumb & Back -->
+    <div class="flex items-center gap-2 text-xs text-slate-500">
+        <a href="{% url 'curriculum:subject_list' %}" class="hover:text-indigo-600 flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i>All Subjects
+        </a>
+        <span>/</span>
+        <span class="font-semibold text-slate-700">{{ subject.code }}</span>
+    </div>
+
+    <!-- Subject Banner -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 bottom-0 w-2.5" style="background-color: {{ subject.color }};"></div>
+        
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pl-2">
+            <div>
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="px-2.5 py-0.5 rounded-md font-mono text-xs font-bold bg-slate-100 text-slate-800">{{ subject.code }}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        <i class="fa-solid fa-brain mr-1"></i>AI Priority: {{ subject.ai_priority_score }}/5.0
+                    </span>
+                    {% if subject.exam_date %}
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-100">
+                            <i class="fa-solid fa-calendar-day mr-1"></i>Exam: {{ subject.exam_date|date:"M d, Y" }}
+                        </span>
+                    {% endif %}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900">{{ subject.name }}</h1>
+                <p class="text-xs text-slate-500 mt-1 max-w-2xl">{{ subject.description|default:"Core departmental coursework." }}</p>
+            </div>
+
+            <!-- Progress Meter -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 min-w-[220px]">
+                <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">Syllabus Progress</span>
+                    <span id="subjectProgressLabel" class="font-bold text-slate-900">{{ subject.progress_percentage }}%</span>
+                </div>
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                    <div id="subjectProgressBar" class="h-full rounded-full transition-all duration-500" style="width: {{ subject.progress_percentage }}%; background-color: {{ subject.color }};"></div>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-2 flex justify-between">
+                    <span>{{ subject.completed_topics_count }} of {{ subject.total_topics_count }} Topics Mastered</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Syllabus Modules & Topics Tree -->
+    <div class="space-y-6">
+        <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-sitemap text-indigo-600"></i>Hierarchical Syllabus Modules
+            </h2>
+
+            <!-- Fast Add Module Form -->
+            <form action="{% url 'curriculum:chapter_create' subject.id %}" method="POST" class="flex items-center gap-2">
+                {% csrf_token %}
+                <input type="text" name="title" required placeholder="New Module / Chapter title..." class="text-xs px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <input type="hidden" name="order" value="{{ chapters.count|add:1 }}">
+                <button type="submit" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-semibold hover:bg-indigo-700 whitespace-nowrap">
+                    <i class="fa-solid fa-plus mr-1"></i>Add Module
+                </button>
+            </form>
+        </div>
+
+        {% for chapter in chapters %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Chapter Header -->
+            <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">
+                        {{ chapter.order }}
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900">{{ chapter.title }}</h3>
+                        <span class="text-[11px] text-slate-400">{{ chapter.completed_topics_count }}/{{ chapter.total_topics_count }} Topics Completed ({{ chapter.progress_percentage }}%)</span>
+                    </div>
+                </div>
+
+                <!-- Add Topic to this Chapter -->
+                <form action="{% url 'curriculum:topic_create' chapter.id %}" method="POST" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="title" required placeholder="Add sub-topic..." class="text-xs px-3 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="hidden" name="estimated_minutes" value="45">
+                    <input type="hidden" name="mastery_level" value="0">
+                    <button type="submit" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-xs font-semibold">
+                        <i class="fa-solid fa-plus"></i> Topic
+                    </button>
+                </form>
+            </div>
+
+            <!-- Topic Items List -->
+            <div class="divide-y divide-slate-100">
+                {% for topic in chapter.topics.all %}
+                <div class="px-6 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <!-- Toggle Topic Completion -->
+                        <button onclick="toggleTopicStatus({{ topic.id }}, this)" class="w-5 h-5 rounded border flex items-center justify-center transition-all {% if topic.is_completed %}bg-emerald-600 border-emerald-600 text-white{% else %}border-slate-300 text-transparent hover:border-indigo-500{% endif %}">
+                            <i class="fa-solid fa-check text-[10px]"></i>
+                        </button>
+                        
+                        <div class="truncate">
+                            <div class="text-sm font-medium {% if topic.is_completed %}line-through text-slate-400{% else %}text-slate-800{% endif %}">
+                                {{ topic.title }}
+                            </div>
+                            {% if topic.notes %}
+                                <div class="text-xs text-slate-400 truncate">{{ topic.notes }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 text-xs">
+                        <!-- Estimated Time -->
+                        <span class="text-slate-400 flex items-center gap-1">
+                            <i class="fa-regular fa-clock"></i>{{ topic.estimated_minutes }}m
+                        </span>
+
+                        <!-- Mastery Badge -->
+                        <span class="px-2 py-0.5 rounded-full font-semibold {% if topic.mastery_level >= 80 %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif topic.mastery_level >= 50 %}bg-amber-50 text-amber-700 border border-amber-200{% else %}bg-slate-100 text-slate-600{% endif %}">
+                            Mastery: {{ topic.mastery_level }}%
+                        </span>
+
+                        <!-- Quick Pomodoro Launch -->
+                        <a href="{% url 'tracker:pomodoro' %}?subject_id={{ subject.id }}" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1" title="Study this topic now with Pomodoro">
+                            <i class="fa-solid fa-play text-[10px]"></i>Focus
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-6 text-center text-xs text-slate-400">
+                    No topics added to this module yet. Use the field above to add topics.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center">
+            <p class="text-xs text-slate-500">No modules added to this course yet. Enter a module title above (e.g. "Chapter 1: Foundations") to start mapping the syllabus.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleTopicStatus(topicId, btn) {
+    fetch(`/curriculum/topic/${topicId}/toggle/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.success) {
+            // Reload to update percentages or update inline
+            window.location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}
